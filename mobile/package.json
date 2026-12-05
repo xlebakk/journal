@@ -20,7 +20,7 @@
     "capacitor-secure-storage-plugin": "0.14.2"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.6.2",
+    "@capacitor/cli": "9.0.0",
     "typescript": "6.0.3"
   }
 }
