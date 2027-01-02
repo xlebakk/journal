@@ -1,10 +1,32 @@
-# Электронный журнал учебного центра
+# Journal — электронный журнал учебного центра
 
-Группы, ученики, расписание, оценки, посещаемость и пробные тесты. Три роли: администратор, преподаватель, ученик. Веб (PWA) и Android из одной кодовой базы.
+[English](README.en.md) · [Как запустить демо](#быстрый-запуск) · [Как помочь](CONTRIBUTING.md) · [Дорожная карта](ROADMAP.md)
 
-Решения — [docs/decisions.md](docs/decisions.md). Безопасность и матрица прав — [docs/security.md](docs/security.md).
+[![CI](https://github.com/xlebakk/journal/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xlebakk/journal/actions/workflows/ci.yml)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 
-**Статус:** готовы этапы 0 (фундамент), 1 (вход и пользователи), 2 (структура и расписание), 3 (журнал), 4 (кабинет ученика), 5 (администрирование и аналитика), 6 (PWA и Android) и 7 (продакшен); этап 8 — приёмка по критериям SPEC §15 (все проходят в CI: Lighthouse 100, Observatory A+, ZAP без FAIL). Дальше — пункты SPEC §16: этап 9 — отзывы преподавателя, этап 10 — подписка на расписание в календаре (iCal), этап 11 — второй язык интерфейса (узбекский, латиница), этап 12 — оплаты, этап 13 — офлайн-режим преподавателя, этап 14 — роль «Родитель», этапы 15–16 — оформление «Тихий журнал», суперадмин и права администраторов.
+Самостоятельно разворачиваемый журнал для небольших учебных центров: расписание,
+посещаемость, оценки, отчёты и кабинеты преподавателей, учеников, родителей и
+администраторов. Веб (PWA) и Android используют общую кодовую базу; интерфейс на
+русском и узбекском (латиница).
+
+**Стадия проекта:** ранняя версия для разработки, самостоятельного тестирования
+и пилотов. Реальных внедрений пока нет; публичный журнал не содержит данных
+реальных учеников. Для знакомства предусмотрены синтетические демо-данные.
+Проект открыт для обратной связи, ошибок, переводов и вкладов в код.
+Проверка CI относится к конкретному коммиту, а не заменяет аудит и пилот.
+
+**Зачем:** дать небольшим центрам и разработчикам доступный способ изучать,
+адаптировать и самостоятельно размещать систему учёта без обязательной
+привязки к внешнему сервису. Код помогает изучать разграничение доступа,
+локализацию, офлайн-синхронизацию и защиту персональных данных.
+
+Решения — [docs/decisions.md](docs/decisions.md). Безопасность и матрица прав —
+[docs/security.md](docs/security.md). Развёртывание —
+[docs/deploy.md](docs/deploy.md). Известные ограничения и ближайшие задачи —
+[ROADMAP.md](ROADMAP.md).
+
+## Возможности, реализованные в исходниках
 
 - **Вход и пользователи:**
   - вход с определением роли, 2FA по желанию (включается в профиле; центр может потребовать её от администраторов или преподавателей), принудительная смена временного пароля;
@@ -72,19 +94,44 @@
 
   Как поставить на сервер — [docs/deploy.md](docs/deploy.md); как начать учебный год — [docs/admin-guide.md](docs/admin-guide.md).
 
-## Запуск за 5 команд
+## Быстрый запуск
 
-Нужны Git и Docker Desktop (или Docker Engine с Compose v2).
+Для свежей локальной копии нужны Git, Python 3.10+ и Docker Desktop/Engine с Compose v2.
+Команды одинаковы в PowerShell и терминале Linux/macOS; если команда `python`
+не найдена, используйте `python3` или `py -3`.
 
 ```sh
-git clone <адрес репозитория> journal && cd journal
-cp .env.example .env            # замените все change-me на свои значения
-docker compose -f infra/docker-compose.dev.yml up --build
-docker compose -f infra/docker-compose.dev.yml exec api python manage.py seed_demo
-# откройте http://localhost:5173 и войдите логином и паролем из вывода seed_demo
+git clone https://github.com/xlebakk/journal.git
+cd journal
+python scripts/init_demo_env.py
+docker compose -f infra/docker-compose.dev.yml up -d --build
+docker compose -f infra/docker-compose.dev.yml logs -f api
 ```
 
-Пароль Redis в `.env` указывается дважды: в `REDIS_PASSWORD` и внутри `REDIS_URL`, значения должны совпадать. `TOTP_ENCRYPTION_KEYS` — ключ Fernet, команда генерации есть в `.env.example`.
+Дождитесь завершения миграций и строки о запуске сервера Django. Выйдите из
+просмотра логов (Ctrl+C, контейнеры останутся запущенными) и выполните:
+
+```sh
+docker compose -f infra/docker-compose.dev.yml exec api python manage.py seed_demo
+```
+
+Откройте [http://localhost:5173](http://localhost:5173) и используйте один из
+сгенерированных логинов и паролей, напечатанных командой. Первый запуск может
+занять время: собирается API и устанавливаются зависимости фронтенда.
+Команда `seed_demo` только для пустой базы в режиме разработки.
+
+Скрипт генерирует отдельные случайные секреты, корректный ключ Fernet и одинаковый
+пароль Redis в двух необходимых полях. Уже существующий файл `.env` не
+перезаписывается. Альтернативно можно заполнить `.env.example` вручную.
+Не публикуйте `.env`, демо-пароли или данные реального центра.
+
+Остановка без удаления данных:
+
+```sh
+docker compose -f infra/docker-compose.dev.yml down
+```
+
+Подробности диагностики и сценарий проверки — [docs/demo.md](docs/demo.md).
 
 ## Демо-данные
 
@@ -158,4 +205,8 @@ cd backend && uv run python manage.py spectacular --settings=config.settings.tes
 cd frontend && npm run api:types
 ```
 
-Всё это же запускает CI (`.github/workflows/ci.yml`) на каждый push и pull request.
+CI запускает проверки на push в `main`, ветки `stage-*` и в pull request.
+
+## Участие, безопасность и лицензия
+
+См. [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) и [NOTICE.md](NOTICE.md). Собственный код Journal распространяется под [GNU AGPL-3.0-only](LICENSE); сторонние компоненты сохраняют свои лицензии.

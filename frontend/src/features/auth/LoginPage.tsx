@@ -14,6 +14,7 @@ import { Checkbox } from "@/shared/ui/Checkbox";
 import { LanguageSwitch } from "@/shared/ui/LanguageSwitch";
 import { PasswordField } from "@/shared/ui/PasswordField";
 import { TextField } from "@/shared/ui/TextField";
+import { SourceNotice } from "@/shared/ui/SourceNotice";
 
 import { homePath, useBranding, useLogin, useMe, useTotpLogin } from "./api";
 import styles from "./AuthPage.module.css";
@@ -42,7 +43,10 @@ export function AuthColumn({ children }: { children: React.ReactNode }) {
       </section>
       <main className={styles.side}>
         <LanguageSwitch className={styles.language} />
-        <div className={styles.form}>{children}</div>
+        <div className={styles.form}>
+          {children}
+          <SourceNotice />
+        </div>
       </main>
     </div>
   );

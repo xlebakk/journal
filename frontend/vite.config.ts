@@ -63,7 +63,7 @@ export default defineConfig(({ mode, isPreview }) => {
         workbox: {
           // Only the shell: scripts, styles, fonts, icons. API answers are never cached
           // (SPEC §3, §11): there is no runtimeCaching, and /api/ never falls back to the shell.
-          globPatterns: ["**/*.{js,css,html,woff2,png,svg,webmanifest}"],
+          globPatterns: ["**/*.{js,css,html,woff2,png,svg,webmanifest,txt}"],
           navigateFallback: "/index.html",
           navigateFallbackDenylist: [/^\/api\//],
           cleanupOutdatedCaches: true,

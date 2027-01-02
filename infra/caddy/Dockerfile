@@ -7,6 +7,8 @@ WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
+ARG VITE_SOURCE_URL=https://github.com/xlebakk/journal
+ENV VITE_SOURCE_URL=${VITE_SOURCE_URL}
 # The PWA check fails the image if the service worker would cache the API.
 RUN npm run build && npm run check:pwa
 

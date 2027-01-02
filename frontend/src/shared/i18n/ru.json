@@ -3,6 +3,10 @@
     "centerName": "Учебный центр",
     "productName": "Электронный журнал"
   },
+  "sourceNotice": {
+    "source": "Исходный код",
+    "noWarranty": "Без гарантий."
+  },
   "home": {
     "styleguideLink": "открыть стайлгайд"
   },

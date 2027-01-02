@@ -27,6 +27,10 @@ describe("LoginPage", () => {
     expect(screen.getByText(/^\d{2}\.\d{2}\.\d{4} · /)).toBeInTheDocument();
     expect(screen.getByText(/Обратитесь к администратору центра: \+998 71/)).toBeInTheDocument();
     expect(screen.queryByText(/регистр/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Исходный код" })).toHaveAttribute(
+      "href",
+      "https://github.com/xlebakk/journal",
+    );
   });
 
   it("shows one message for any wrong credentials and clears the password", async () => {

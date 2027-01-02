@@ -1,0 +1,11 @@
+.notice {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-14);
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.notice a {
+  color: var(--accent-strong);
+  text-decoration: underline;
+}
